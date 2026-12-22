@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="es-MX">
 <head>
@@ -19,20 +18,15 @@
 }
 * { box-sizing:border-box; }
 body {
-  margin:0;
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   background:var(--bg); color:var(--ink);
 }
-main {
-  width:min(100%,560px); margin:auto;
-  padding:22px 16px 105px;
-}
+main { width:min(100%,560px); margin:auto; padding:22px 16px 105px; }
 header { margin:7px 2px 22px; }
 .brand { display:flex; align-items:center; gap:13px; margin-bottom:22px; }
 .logo {
-  width:58px; height:58px; border-radius:16px;
-  background:#101827; color:white; display:grid;
-  place-items:center; font-size:25px; font-weight:800;
+  width:58px; height:58px; border-radius:16px; background:#101827;
+  color:white; display:grid; place-items:center; font-size:25px; font-weight:800;
 }
 .brand-name { font-size:19px; font-weight:850; }
 .brand-desc { color:var(--muted); font-size:12px; margin-top:4px; }
@@ -41,21 +35,14 @@ h1 { margin:7px 0 5px; font-size:28px; letter-spacing:-.7px; }
 .page { display:none; }
 .page.active { display:block; }
 .card,.chart-card,.stat,.connection-card {
-  background:white; border:1px solid var(--line);
-  border-radius:18px; padding:17px; margin-bottom:13px;
-  box-shadow:0 5px 20px #17203308;
+  background:white; border:1px solid var(--line); border-radius:18px;
+  padding:17px; margin-bottom:13px; box-shadow:0 5px 20px #17203308;
 }
 .balance-card { background:#17243a; color:white; padding:22px; }
 .balance-label { font-size:13px; opacity:.75; }
-.balance-value {
-  font-size:34px; font-weight:800; margin:9px 0 5px;
-  overflow-wrap:anywhere;
-}
+.balance-value { font-size:34px; font-weight:800; margin:9px 0 5px; overflow-wrap:anywhere; }
 .balance-caption { font-size:12px; opacity:.7; }
-.stats {
-  display:grid; grid-template-columns:1fr 1fr;
-  gap:11px; margin-bottom:13px;
-}
+.stats { display:grid; grid-template-columns:1fr 1fr; gap:11px; margin-bottom:13px; }
 .stat { padding:15px; margin:0; min-width:0; }
 .stat-label { color:var(--muted); font-size:12px; font-weight:650; }
 .stat-value { font-size:19px; font-weight:800; margin-top:8px; overflow-wrap:anywhere; }
@@ -72,47 +59,33 @@ h1 { margin:7px 0 5px; font-size:28px; letter-spacing:-.7px; }
   font-size:12px; color:var(--muted); margin-top:7px;
 }
 .period-line strong { color:var(--ink); text-align:right; }
-.types {
-  display:grid; grid-template-columns:1fr 1fr;
-  gap:9px; margin-bottom:18px;
-}
+.types { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:18px; }
 .type {
-  border:1px solid var(--line); border-radius:13px;
-  padding:13px 8px; background:white; color:var(--ink);
-  font-size:15px; font-weight:700;
+  border:1px solid var(--line); border-radius:13px; padding:13px 8px;
+  background:white; color:var(--ink); font-size:15px; font-weight:700;
 }
 .type.active.income { border-color:#15966b; background:#eaf8f2; color:#08734f; }
 .type.active.expense { border-color:#dc6262; background:#fff0f0; color:#b83d3d; }
 label { display:block; margin:14px 0 7px; font-size:13px; font-weight:700; }
 input,select {
-  width:100%; min-height:47px; padding:0 12px;
-  border:1px solid #dce2eb; border-radius:11px;
-  background:white; color:var(--ink); font:inherit; font-size:16px;
+  width:100%; min-height:47px; padding:0 12px; border:1px solid #dce2eb;
+  border-radius:11px; background:white; color:var(--ink); font:inherit; font-size:16px;
 }
-input:focus,select:focus {
-  outline:3px solid #315ee822; border-color:var(--blue);
-}
+input:focus,select:focus { outline:3px solid #315ee822; border-color:var(--blue); }
+input:disabled,select:disabled { background:#f0f2f6; color:#8992a2; }
 .save,.secondary,.connection-button {
   width:100%; min-height:50px; border:0; border-radius:13px;
-  margin-top:18px; background:var(--blue); color:white;
-  font-size:15px; font-weight:750;
+  margin-top:18px; background:var(--blue); color:white; font-size:15px; font-weight:750;
 }
 .save:disabled,.connection-button:disabled { opacity:.55; }
 .secondary { background:#edf1ff; color:var(--blue); margin-top:10px; }
-.status {
-  display:none; margin-top:13px; border-radius:11px;
-  padding:11px; font-size:13px; line-height:1.45;
-}
+.status { display:none; margin-top:13px; border-radius:11px; padding:11px; font-size:13px; line-height:1.45; }
 .status.ok { display:block; background:#eaf8f2; color:#08734f; }
 .status.error { display:block; background:#fff0f0; color:#a83232; }
-.filters {
-  display:grid; grid-template-columns:1fr 1fr;
-  gap:9px; margin-bottom:13px;
-}
+.filters { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:13px; }
 .movement {
-  display:flex; justify-content:space-between; gap:12px;
-  align-items:center; padding:13px 0;
-  border-bottom:1px solid var(--line);
+  display:flex; justify-content:space-between; gap:12px; align-items:center;
+  padding:13px 0; border-bottom:1px solid var(--line);
 }
 .movement:last-child { border:0; }
 .movement-description { font-weight:750; font-size:14px; overflow-wrap:anywhere; }
@@ -120,15 +93,11 @@ input:focus,select:focus {
 .movement-amount { font-size:14px; font-weight:800; white-space:nowrap; }
 .empty { color:var(--muted); text-align:center; padding:22px 8px; font-size:13px; }
 .navigation {
-  position:fixed; bottom:0; left:0; right:0;
-  background:#fffffff5; border-top:1px solid var(--line);
-  display:grid; grid-template-columns:repeat(3,1fr);
+  position:fixed; bottom:0; left:0; right:0; background:#fffffff5;
+  border-top:1px solid var(--line); display:grid; grid-template-columns:repeat(3,1fr);
   padding:8px 8px calc(8px + env(safe-area-inset-bottom)); z-index:10;
 }
-.nav-button {
-  border:0; background:transparent; color:var(--muted);
-  font-size:11px; font-weight:700; padding:7px 2px;
-}
+.nav-button { border:0; background:transparent; color:var(--muted); font-size:11px; font-weight:700; padding:7px 2px; }
 .nav-button span { display:block; font-size:21px; margin-bottom:4px; }
 .nav-button.active { color:var(--blue); }
 .chart-title { font-size:15px; font-weight:800; margin-bottom:5px; }
@@ -145,22 +114,22 @@ input:focus,select:focus {
 .chart-income { background:#16a477; }
 .chart-expense { background:#e06464; }
 .chart-savings { background:#3688df; }
+.chart-budget { background:#d99a36; }
 .chart-value { font-size:10px; font-weight:750; white-space:nowrap; }
 .notice {
-  background:#fff8e9; border:1px solid #f1dfb7;
-  color:#795315; border-radius:12px; padding:11px;
-  font-size:12px; line-height:1.45; margin-bottom:13px;
+  background:#fff8e9; border:1px solid #f1dfb7; color:#795315;
+  border-radius:12px; padding:11px; font-size:12px; line-height:1.45; margin-bottom:13px;
 }
 .sync-state { font-size:12px; color:var(--muted); margin-top:10px; line-height:1.5; }
 .pill {
   display:inline-block; border-radius:20px; padding:3px 8px;
-  font-size:10px; font-weight:750; background:#fff1d9;
-  color:#89580c; margin-left:5px;
+  font-size:10px; font-weight:750; background:#fff1d9; color:#89580c; margin-left:5px;
 }
 .pill.synced { background:#eaf8f2; color:#08734f; }
 .connection-title { font-size:15px; font-weight:800; margin-bottom:6px; }
 .connection-description { color:var(--muted); font-size:12px; line-height:1.5; }
 .connection-button { background:#17243a; margin-top:13px; min-height:46px; }
+.current-period-label { font-size:12px; color:#cbd5e1; margin-top:8px; }
 @media(max-width:360px) {
   .chart-row { grid-template-columns:49px minmax(0,1fr) auto; gap:5px; }
   .chart-value { font-size:9px; }
@@ -185,27 +154,28 @@ input:focus,select:focus {
 </header>
 
 <section class="page active" id="dashboardPage">
+
   <div class="card balance-card">
-    <div class="balance-label">Balance general</div>
+    <div class="balance-label">Ahorro del bimestre actual</div>
     <div class="balance-value" id="balance">$0.00</div>
-    <div class="balance-caption">Ahorro acumulado según los resúmenes bimestrales</div>
+    <div class="balance-caption" id="currentPeriodName">Identificando bimestre...</div>
   </div>
 
   <div class="stats">
     <div class="stat">
-      <div class="stat-label">Ingresos totales</div>
-      <div class="stat-value income-text" id="totalIncome">$0.00</div>
+      <div class="stat-label">Ingresos del bimestre</div>
+      <div class="stat-value income-text" id="totalIncome">—</div>
     </div>
     <div class="stat">
-      <div class="stat-label">Gastos totales</div>
-      <div class="stat-value expense-text" id="totalExpense">$0.00</div>
+      <div class="stat-label">Gastos del bimestre</div>
+      <div class="stat-value expense-text" id="totalExpense">—</div>
     </div>
     <div class="stat">
       <div class="stat-label">Ahorro neto</div>
-      <div class="stat-value savings-text" id="totalSavings">$0.00</div>
+      <div class="stat-value savings-text" id="totalSavings">—</div>
     </div>
     <div class="stat">
-      <div class="stat-label">Presupuesto final</div>
+      <div class="stat-label">Presupuesto disponible</div>
       <div class="stat-value budget-text" id="totalBudget">—</div>
     </div>
   </div>
@@ -215,9 +185,7 @@ input:focus,select:focus {
     <div class="connection-description" id="connectionText">
       Conecta tu cuenta de Google para consultar y sincronizar tus movimientos.
     </div>
-    <button class="connection-button" id="connectBtn" type="button">
-      Conectar con Google
-    </button>
+    <button class="connection-button" id="connectBtn" type="button">Conectar con Google</button>
     <div class="sync-state" id="connectionStatus">Aún no se ha conectado Google Sheets.</div>
   </div>
 
@@ -226,9 +194,10 @@ input:focus,select:focus {
   </div>
 
   <div class="section-title">Análisis financiero</div>
+
   <div class="chart-card">
     <div class="chart-title">Ingresos vs. gastos</div>
-    <div class="chart-subtitle">Comparación por bimestre según los resúmenes de Google Sheets.</div>
+    <div class="chart-subtitle">Comparación de ingresos y gastos por bimestre.</div>
     <div id="incomeExpenseChart"></div>
   </div>
 
@@ -236,6 +205,12 @@ input:focus,select:focus {
     <div class="chart-title">Evolución del ahorro neto</div>
     <div class="chart-subtitle">Ahorro indicado en el resumen de cada bimestre.</div>
     <div id="savingsChart"></div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">Comportamiento del presupuesto</div>
+    <div class="chart-subtitle">Presupuesto final registrado en cada bimestre.</div>
+    <div id="budgetChart"></div>
   </div>
 
   <div class="section-title">Resumen por bimestre</div>
@@ -269,7 +244,7 @@ input:focus,select:focus {
       <div class="status" id="status" role="status" aria-live="polite"></div>
     </form>
   </div>
-  <p class="sub">La fecha debe estar dentro del bimestre seleccionado. La aplicación buscará un espacio disponible en el bloque correspondiente de tu hoja.</p>
+  <p class="sub">Solo puedes registrar movimientos en bimestres que todavía no hayan vencido y con fechas dentro del periodo seleccionado.</p>
 </section>
 
 <section class="page" id="historyPage">
@@ -416,7 +391,45 @@ function updateConnectionUI() {
   }
 }
 
-/* BIMESTRES */
+/* CONTROL DE BIMESTRES */
+
+function getCurrentPeriod() {
+  const today = localISODate();
+  return PERIODS.find(p => today >= p.start && today <= p.end) || null;
+}
+
+function isPeriodExpired(period) {
+  return localISODate() > period.end;
+}
+
+function getAvailablePeriods() {
+  return PERIODS.filter(p => !isPeriodExpired(p));
+}
+
+function updateDateLimits() {
+  const period = PERIODS.find(p => p.name === $('sheet').value);
+  const dateInput = $('date');
+
+  if (!period || isPeriodExpired(period)) {
+    dateInput.min = '';
+    dateInput.max = '';
+    dateInput.disabled = true;
+    $('saveBtn').disabled = true;
+    return;
+  }
+
+  dateInput.disabled = false;
+  dateInput.min = period.start;
+  dateInput.max = period.end;
+
+  if (dateInput.value < period.start || dateInput.value > period.end) {
+    const today = localISODate();
+    dateInput.value = today >= period.start && today <= period.end
+      ? today : period.start;
+  }
+
+  $('saveBtn').disabled = false;
+}
 
 function populatePeriods() {
   const select = $('sheet');
@@ -426,14 +439,28 @@ function populatePeriods() {
   history.innerHTML = '<option value="todos">Todos los bimestres</option>';
 
   PERIODS.forEach(p => {
-    select.add(new Option(p.name,p.name));
     history.add(new Option(p.name,p.name));
   });
 
+  const available = getAvailablePeriods();
+
+  available.forEach(p => {
+    select.add(new Option(p.name,p.name));
+  });
+
+  const current = getCurrentPeriod();
+
+  if (current && !isPeriodExpired(current)) {
+    select.value = current.name;
+  } else if (available.length) {
+    select.value = available[0].name;
+  } else {
+    select.innerHTML = '<option value="">No hay bimestres disponibles</option>';
+  }
+
   const today = localISODate();
-  const current = PERIODS.find(p => today >= p.start && today <= p.end);
-  select.value = current ? current.name : PERIODS[0].name;
   $('date').value = today;
+  updateDateLimits();
 }
 
 function setType(type) {
@@ -586,13 +613,8 @@ function getCell(rows,row,column) {
 function getSummaryNumber(rows,row,column) {
   const value = getCell(rows,row,column);
 
-  if (value === '' || value === null || value === undefined) {
-    return null;
-  }
-
-  if (typeof value === 'number') {
-    return Number.isFinite(value) ? value : null;
-  }
+  if (value === '' || value === null || value === undefined) return null;
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
 
   const normalized = String(value)
     .replace(/[$\s,]/g,'')
@@ -607,9 +629,7 @@ function getSummaryNumber(rows,row,column) {
 /* LEER DATOS DE GOOGLE SHEETS */
 
 async function loadCloudData() {
-  if (!googleToken) {
-    throw new Error('No existe una conexión activa con Google.');
-  }
+  if (!googleToken) throw new Error('No existe una conexión activa con Google.');
 
   const newCloudMovements = [];
   const newSummaries = {};
@@ -639,13 +659,11 @@ async function loadCloudData() {
         if (incomeDate !== '' && incomeDescription !== '' && incomeAmount !== '') {
           newCloudMovements.push({
             id:`cloud-${period.name}-${row}-ingreso`,
-            type:'ingreso',
-            sheet:period.name,
+            type:'ingreso', sheet:period.name,
             date:parseSheetDate(incomeDate),
             description:String(incomeDescription),
             amount:Number(incomeAmount) || 0,
-            syncStatus:'synced',
-            cloudRow:row
+            syncStatus:'synced', cloudRow:row
           });
         }
 
@@ -656,13 +674,11 @@ async function loadCloudData() {
         if (expenseDate !== '' && expenseDescription !== '' && expenseAmount !== '') {
           newCloudMovements.push({
             id:`cloud-${period.name}-${row}-gasto`,
-            type:'gasto',
-            sheet:period.name,
+            type:'gasto', sheet:period.name,
             date:parseSheetDate(expenseDate),
             description:String(expenseDescription),
             amount:Number(expenseAmount) || 0,
-            syncStatus:'synced',
-            cloudRow:row
+            syncStatus:'synced', cloudRow:row
           });
         }
       }
@@ -685,7 +701,6 @@ function getBlockForDate(rows,date) {
   for (const block of blocks) {
     const start = parseSheetDate(block.dateStart);
     const end = parseSheetDate(block.dateEnd);
-
     if (start && end && date >= start && date <= end) return block;
   }
   return null;
@@ -784,7 +799,11 @@ async function submitForm(event) {
     const amount = Number($('amount').value);
     const period = PERIODS.find(p => p.name === sheet);
 
-    if (!period) throw new Error('Selecciona un bimestre válido.');
+    if (!period) throw new Error('No hay un bimestre disponible para registrar.');
+
+    if (isPeriodExpired(period)) {
+      throw new Error('Este bimestre ya terminó. No se pueden registrar nuevos movimientos.');
+    }
 
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < period.start || date > period.end) {
       throw new Error('La fecha debe estar dentro del bimestre seleccionado.');
@@ -832,6 +851,7 @@ async function submitForm(event) {
   } finally {
     button.disabled = false;
     button.textContent = 'Guardar movimiento';
+    updateDateLimits();
   }
 }
 
@@ -858,7 +878,7 @@ function renderCharts(byPeriod) {
 
   $('incomeExpenseChart').innerHTML = byPeriod.map(p => `
     <div class="chart-period">
-      <div class="chart-period-name">${escapeHTML(p.name)}</div>
+      <div class="chart-period-name">${escapeHTML(p.shortName)}</div>
       <div class="chart-row">
         <span class="chart-label">Ingresos</span>
         <div class="chart-track"><div class="chart-fill chart-income" style="width:${chartWidth(p.income,maxIE)}%"></div></div>
@@ -870,30 +890,44 @@ function renderCharts(byPeriod) {
         <span class="chart-value">${money(p.expense)}</span>
       </div>
     </div>
-  `).join('') || '<div class="empty">Sin movimientos todavía.</div>';
+  `).join('');
 
   const maxSavings = Math.max(1,...byPeriod.map(p => Math.abs(p.savings)));
 
   $('savingsChart').innerHTML = byPeriod.map(p => `
     <div class="chart-period">
-      <div class="chart-period-name">${escapeHTML(p.name)}</div>
+      <div class="chart-period-name">${escapeHTML(p.shortName)}</div>
       <div class="chart-row">
-        <span class="chart-label">Neto</span>
+        <span class="chart-label">Ahorro</span>
         <div class="chart-track"><div class="chart-fill chart-savings" style="width:${chartWidth(Math.max(0,p.savings),maxSavings)}%"></div></div>
         <span class="chart-value">${money(p.savings)}</span>
       </div>
     </div>
-  `).join('') || '<div class="empty">Sin movimientos todavía.</div>';
+  `).join('');
+
+  const budgets = byPeriod.filter(p => p.budget !== null);
+  const maxBudget = Math.max(1,...budgets.map(p => p.budget));
+
+  $('budgetChart').innerHTML = budgets.length ? budgets.map(p => `
+    <div class="chart-period">
+      <div class="chart-period-name">${escapeHTML(p.shortName)}</div>
+      <div class="chart-row">
+        <span class="chart-label">Presup.</span>
+        <div class="chart-track"><div class="chart-fill chart-budget" style="width:${chartWidth(p.budget,maxBudget)}%"></div></div>
+        <span class="chart-value">${money(p.budget)}</span>
+      </div>
+    </div>
+  `).join('') : '<div class="empty">No hay presupuestos disponibles.</div>';
 }
 
 /* PANEL */
 
 function renderDashboard() {
-  const byPeriod = PERIODS.map(p => {
+  const byPeriod = PERIODS.map((p,index) => {
     const summary = cloudSummaries[p.name] || {};
-
     return {
       ...p,
+      shortName:`Bimestre ${index + 1}`,
       income:summary.income,
       expense:summary.expense,
       savings:summary.savings,
@@ -901,20 +935,34 @@ function renderDashboard() {
     };
   });
 
-  const totalIncome = byPeriod.reduce((sum,p) => sum + (p.income ?? 0),0);
-  const totalExpense = byPeriod.reduce((sum,p) => sum + (p.expense ?? 0),0);
-  const totalSavings = byPeriod.reduce((sum,p) => sum + (p.savings ?? 0),0);
-  const totalBudget = byPeriod.reduce((sum,p) => sum + (p.budget ?? 0),0);
+  const current = getCurrentPeriod();
+  const currentData = current
+    ? byPeriod.find(p => p.name === current.name)
+    : null;
 
-  $('balance').textContent = cloudLoaded ? money(totalSavings) : '—';
-  $('totalIncome').textContent = cloudLoaded ? money(totalIncome) : '—';
-  $('totalExpense').textContent = cloudLoaded ? money(totalExpense) : '—';
-  $('totalSavings').textContent = cloudLoaded ? money(totalSavings) : '—';
+  $('currentPeriodName').textContent = current
+    ? current.name
+    : 'No hay un bimestre vigente en la fecha actual.';
 
-  const hasBudget = byPeriod.some(p => p.budget !== null && p.budget !== undefined);
-
-  $('totalBudget').textContent =
-    cloudLoaded && hasBudget ? money(totalBudget) : '—';
+  if (!cloudLoaded) {
+    $('balance').textContent = '—';
+    $('totalIncome').textContent = '—';
+    $('totalExpense').textContent = '—';
+    $('totalSavings').textContent = '—';
+    $('totalBudget').textContent = '—';
+  } else if (currentData) {
+    $('balance').textContent = currentData.savings === null ? '—' : money(currentData.savings);
+    $('totalIncome').textContent = currentData.income === null ? '—' : money(currentData.income);
+    $('totalExpense').textContent = currentData.expense === null ? '—' : money(currentData.expense);
+    $('totalSavings').textContent = currentData.savings === null ? '—' : money(currentData.savings);
+    $('totalBudget').textContent = currentData.budget === null ? '—' : money(currentData.budget);
+  } else {
+    $('balance').textContent = '—';
+    $('totalIncome').textContent = '—';
+    $('totalExpense').textContent = '—';
+    $('totalSavings').textContent = '—';
+    $('totalBudget').textContent = '—';
+  }
 
   $('periodSummary').innerHTML = byPeriod.map(p => `
     <div class="period">
@@ -991,6 +1039,7 @@ async function refreshApp() {
     await loadCloudData();
   }
 
+  populatePeriods();
   renderDashboard();
   renderHistory();
 }
@@ -1016,7 +1065,7 @@ function showPage(page) {
   $(buttons[page]).classList.add('active');
 
   const titles = {
-    dashboard:['Resumen general','Tu situación financiera en los cuatro bimestres.'],
+    dashboard:['Resumen general','Tu situación financiera en el bimestre actual.'],
     register:['Nuevo movimiento','Registra rápidamente un ingreso o gasto.'],
     history:['Historial','Consulta tus movimientos guardados.']
   };
@@ -1025,6 +1074,9 @@ function showPage(page) {
   $('pageSubtitle').textContent = titles[page][1];
 
   if (page === 'dashboard' || page === 'history') refreshApp();
+  if (page === 'register') {
+    populatePeriods();
+  }
 }
 
 /* EXPORTAR CSV */
@@ -1058,6 +1110,17 @@ $('movementForm').addEventListener('submit',submitForm);
 $('historyType').addEventListener('change',renderHistory);
 $('historySheet').addEventListener('change',renderHistory);
 $('connectBtn').addEventListener('click',connectGoogle);
+
+$('sheet').addEventListener('change',updateDateLimits);
+$('date').addEventListener('change',() => {
+  const period = PERIODS.find(p => p.name === $('sheet').value);
+  const date = $('date').value;
+
+  if (period && (date < period.start || date > period.end)) {
+    showStatus('La fecha debe estar dentro del bimestre seleccionado.','error');
+    updateDateLimits();
+  }
+});
 
 /* INICIAR APLICACIÓN */
 
