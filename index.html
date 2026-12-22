@@ -160,6 +160,27 @@ input:focus,select:focus {
 .connection-title { font-size:15px; font-weight:800; margin-bottom:6px; }
 .connection-description { color:var(--muted); font-size:12px; line-height:1.5; }
 .connection-button { background:#17243a; margin-top:13px; min-height:46px; }
+
+/* DIAGNÓSTICO */
+.debug-box {
+  margin-top:12px;
+  padding:12px;
+  background:#f1f4f9;
+  border:1px solid #dce2eb;
+  border-radius:11px;
+  font-size:11px;
+  line-height:1.6;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  color:#172033;
+  max-height:400px;
+  overflow-y:auto;
+}
+.debug-title {
+  font-size:12px;
+  font-weight:800;
+  margin-top:14px;
+}
 @media(max-width:360px) {
   .chart-row { grid-template-columns:49px minmax(0,1fr) auto; gap:5px; }
   .chart-value { font-size:9px; }
@@ -218,6 +239,8 @@ input:focus,select:focus {
       Conectar con Google
     </button>
     <div class="sync-state" id="connectionStatus">Aún no se ha conectado Google Sheets.</div>
+    <div class="debug-title">Diagnóstico de lectura de Google Sheets</div>
+    <div class="debug-box" id="cloudDebug">Todavía no se han consultado los datos.</div>
   </div>
 
   <div class="notice" id="dashboardNotice">
@@ -498,6 +521,8 @@ async function connectGoogle() {
             setConnectionMessage('Conexión y sincronización terminadas.');
           } catch(error) {
             setConnectionMessage('Ocurrió un problema: ' + error.message);
+            $('cloudDebug').textContent +=
+              '\n\nERROR GENERAL:\n' + error.message;
           }
         }
       });
@@ -589,11 +614,22 @@ function getSummaryNumber(rows,row,column) {
     return null;
   }
 
-  const number = Number(value);
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : null;
+  }
+
+  // Acepta números escritos como texto y formatos monetarios comunes.
+  const normalized = String(value)
+    .replace(/[$\s,]/g,'')
+    .replace(/[^\d.-]/g,'');
+
+  if (!normalized) return null;
+
+  const number = Number(normalized);
   return Number.isFinite(number) ? number : null;
 }
 
-/* LEER DATOS DE GOOGLE */
+/* LEER DATOS DE GOOGLE Y MOSTRAR DIAGNÓSTICO */
 
 async function loadCloudData() {
   if (!googleToken) {
@@ -602,20 +638,38 @@ async function loadCloudData() {
 
   const newCloudMovements = [];
   const newSummaries = {};
+  const diagnostics = [];
 
   for (const period of PERIODS) {
     const result = await readSheet(period.name);
     const rows = result.values || [];
 
-    // Los totales se leen directamente de la tabla de resumen.
+    const rawIncome = getCell(rows,134,3);
+    const rawExpense = getCell(rows,135,3);
+    const rawSavings = getCell(rows,136,3);
+    const rawBudget = getCell(rows,134,6);
+
     newSummaries[period.name] = {
-      income: getSummaryNumber(rows,134,3),  // C134
-      expense: getSummaryNumber(rows,135,3), // C135
-      savings: getSummaryNumber(rows,136,3), // C136
-      budget: getSummaryNumber(rows,134,6)   // F134
+      income:getSummaryNumber(rows,134,3),
+      expense:getSummaryNumber(rows,135,3),
+      savings:getSummaryNumber(rows,136,3),
+      budget:getSummaryNumber(rows,134,6)
     };
 
-    // Leer los movimientos de ambos bloques.
+    diagnostics.push(
+      `${period.name}\n` +
+      `Rango recibido: ${result.range || 'No indicado'}\n` +
+      `Filas recibidas: ${rows.length}\n` +
+      `Fila 134 completa: ${JSON.stringify(rows[133] ?? null)}\n` +
+      `Fila 135 completa: ${JSON.stringify(rows[134] ?? null)}\n` +
+      `Fila 136 completa: ${JSON.stringify(rows[135] ?? null)}\n` +
+      `C134 (ingresos): ${JSON.stringify(rawIncome)}\n` +
+      `C135 (gastos): ${JSON.stringify(rawExpense)}\n` +
+      `C136 (ahorro): ${JSON.stringify(rawSavings)}\n` +
+      `F134 (presupuesto): ${JSON.stringify(rawBudget)}\n` +
+      `Valores convertidos: ${JSON.stringify(newSummaries[period.name])}`
+    );
+
     const blocks = [
       {start:8,end:57},
       {start:74,end:123}
@@ -663,6 +717,11 @@ async function loadCloudData() {
   cloudMovements = newCloudMovements;
   cloudSummaries = newSummaries;
   cloudLoaded = true;
+
+  $('cloudDebug').textContent =
+    'ARCHIVO CONSULTADO:\n' + SPREADSHEET_ID +
+    '\n\nDIAGNÓSTICO DE GOOGLE SHEETS:\n\n' +
+    diagnostics.join('\n\n------------------------------\n\n');
 }
 
 /* BUSCAR FILA DISPONIBLE */
@@ -877,7 +936,7 @@ function renderCharts(byPeriod) {
   `).join('') || '<div class="empty">Sin movimientos todavía.</div>';
 }
 
-/* PANEL: UTILIZAR LOS VALORES DE LA TABLA DE RESUMEN */
+/* PANEL */
 
 function renderDashboard() {
   const byPeriod = PERIODS.map(p => {
@@ -892,42 +951,17 @@ function renderDashboard() {
     };
   });
 
-  // Sumar los resúmenes bimestrales, no los movimientos individuales.
-  const totalIncome = byPeriod.reduce(
-    (sum,p) => sum + (p.income ?? 0),0
-  );
+  const totalIncome = byPeriod.reduce((sum,p) => sum + (p.income ?? 0),0);
+  const totalExpense = byPeriod.reduce((sum,p) => sum + (p.expense ?? 0),0);
+  const totalSavings = byPeriod.reduce((sum,p) => sum + (p.savings ?? 0),0);
+  const totalBudget = byPeriod.reduce((sum,p) => sum + (p.budget ?? 0),0);
 
-  const totalExpense = byPeriod.reduce(
-    (sum,p) => sum + (p.expense ?? 0),0
-  );
+  $('balance').textContent = cloudLoaded ? money(totalSavings) : '—';
+  $('totalIncome').textContent = cloudLoaded ? money(totalIncome) : '—';
+  $('totalExpense').textContent = cloudLoaded ? money(totalExpense) : '—';
+  $('totalSavings').textContent = cloudLoaded ? money(totalSavings) : '—';
 
-  const totalSavings = byPeriod.reduce(
-    (sum,p) => sum + (p.savings ?? 0),0
-  );
-
-  const totalBudget = byPeriod.reduce(
-    (sum,p) => sum + (p.budget ?? 0),0
-  );
-
-  $('balance').textContent = cloudLoaded
-    ? money(totalSavings)
-    : '—';
-
-  $('totalIncome').textContent = cloudLoaded
-    ? money(totalIncome)
-    : '—';
-
-  $('totalExpense').textContent = cloudLoaded
-    ? money(totalExpense)
-    : '—';
-
-  $('totalSavings').textContent = cloudLoaded
-    ? money(totalSavings)
-    : '—';
-
-  const hasBudget = byPeriod.some(
-    p => p.budget !== null && p.budget !== undefined
-  );
+  const hasBudget = byPeriod.some(p => p.budget !== null && p.budget !== undefined);
 
   $('totalBudget').textContent =
     cloudLoaded && hasBudget ? money(totalBudget) : '—';
@@ -935,50 +969,33 @@ function renderDashboard() {
   $('periodSummary').innerHTML = byPeriod.map(p => `
     <div class="period">
       <div class="period-name">${escapeHTML(p.name)}</div>
-
       <div class="period-line">
         <span>Ingresos</span>
-        <strong class="income-text">
-          ${p.income === null || p.income === undefined ? '—' : money(p.income)}
-        </strong>
+        <strong class="income-text">${p.income === null || p.income === undefined ? '—' : money(p.income)}</strong>
       </div>
-
       <div class="period-line">
         <span>Gastos</span>
-        <strong class="expense-text">
-          ${p.expense === null || p.expense === undefined ? '—' : money(p.expense)}
-        </strong>
+        <strong class="expense-text">${p.expense === null || p.expense === undefined ? '—' : money(p.expense)}</strong>
       </div>
-
       <div class="period-line">
         <span>Ahorro</span>
-        <strong class="savings-text">
-          ${p.savings === null || p.savings === undefined ? '—' : money(p.savings)}
-        </strong>
+        <strong class="savings-text">${p.savings === null || p.savings === undefined ? '—' : money(p.savings)}</strong>
       </div>
-
       <div class="period-line">
         <span>Presupuesto final</span>
-        <strong>
-          ${p.budget === null || p.budget === undefined ? '—' : money(p.budget)}
-        </strong>
+        <strong>${p.budget === null || p.budget === undefined ? '—' : money(p.budget)}</strong>
       </div>
     </div>
   `).join('');
 
-  // Las gráficas también utilizan los valores del resumen.
-  renderCharts(
-    byPeriod.map(p => ({
-      ...p,
-      income:p.income ?? 0,
-      expense:p.expense ?? 0,
-      savings:p.savings ?? 0
-    }))
-  );
+  renderCharts(byPeriod.map(p => ({
+    ...p,
+    income:p.income ?? 0,
+    expense:p.expense ?? 0,
+    savings:p.savings ?? 0
+  })));
 
-  const pending = movements.filter(
-    m => m.syncStatus === 'pending'
-  ).length;
+  const pending = movements.filter(m => m.syncStatus === 'pending').length;
 
   $('pendingInfo').textContent =
     `${cloudLoaded ? allVisibleMovements().length : movements.length} movimiento(s) mostrados · ${pending} pendiente(s) de sincronización.`;
@@ -1020,7 +1037,6 @@ function renderHistory() {
 async function refreshApp() {
   await loadMovements();
 
-  // Si Google ya está conectado, actualizar los datos de la nube.
   if (googleToken && googleConnected) {
     await loadCloudData();
   }
@@ -1119,6 +1135,3 @@ $('connectBtn').addEventListener('click',connectGoogle);
 </script>
 </body>
 </html>
-
-
-
