@@ -1,0 +1,23 @@
+{
+
+  "name": "Mis Finanzas",
+
+  "short_name": "Finanzas",
+
+  "description": "Aplicación personal para registrar ingresos y gastos.",
+
+  "start_url": "./",
+
+  "scope": "./",
+
+  "display": "standalone",
+
+  "orientation": "portrait",
+
+  "background_color": "#ffffff",
+
+  "theme_color": "#172554",
+
+  "lang": "es-MX"
+
+}
