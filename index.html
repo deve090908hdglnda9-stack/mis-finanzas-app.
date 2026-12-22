@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="es-MX">
 <head>
@@ -188,7 +187,7 @@ input:focus,select:focus {
   <div class="card balance-card">
     <div class="balance-label">Balance general</div>
     <div class="balance-value" id="balance">$0.00</div>
-    <div class="balance-caption">Ingresos acumulados menos gastos acumulados</div>
+    <div class="balance-caption">Ahorro acumulado según los resúmenes bimestrales</div>
   </div>
 
   <div class="stats">
@@ -201,7 +200,7 @@ input:focus,select:focus {
       <div class="stat-value expense-text" id="totalExpense">$0.00</div>
     </div>
     <div class="stat">
-      <div class="stat-label">Ahorro neto estimado</div>
+      <div class="stat-label">Ahorro neto</div>
       <div class="stat-value savings-text" id="totalSavings">$0.00</div>
     </div>
     <div class="stat">
@@ -228,13 +227,13 @@ input:focus,select:focus {
   <div class="section-title">Análisis financiero</div>
   <div class="chart-card">
     <div class="chart-title">Ingresos vs. gastos</div>
-    <div class="chart-subtitle">Comparación por bimestre.</div>
+    <div class="chart-subtitle">Comparación por bimestre según los resúmenes de Google Sheets.</div>
     <div id="incomeExpenseChart"></div>
   </div>
 
   <div class="chart-card">
     <div class="chart-title">Evolución del ahorro neto</div>
-    <div class="chart-subtitle">Ingresos menos gastos registrados.</div>
+    <div class="chart-subtitle">Ahorro indicado en el resumen de cada bimestre.</div>
     <div id="savingsChart"></div>
   </div>
 
@@ -317,7 +316,7 @@ const PERIODS = [
 let db = null;
 let movements = [];
 let cloudMovements = [];
-let cloudBudgets = {};
+let cloudSummaries = {};
 let movementType = 'ingreso';
 let googleToken = null;
 let tokenClient = null;
@@ -540,6 +539,7 @@ async function sheetsRequest(range,options = {}) {
   if (response.status === 401) {
     googleToken = null;
     googleConnected = false;
+    cloudLoaded = false;
     updateConnectionUI();
     throw new Error('La autorización de Google venció. Vuelve a conectar tu cuenta.');
   }
@@ -580,26 +580,46 @@ function getCell(rows,row,column) {
   return rows[row - 1]?.[column - 1] ?? '';
 }
 
+/* LEER VALORES NUMÉRICOS DEL RESUMEN */
+
+function getSummaryNumber(rows,row,column) {
+  const value = getCell(rows,row,column);
+
+  if (value === '' || value === null || value === undefined) {
+    return null;
+  }
+
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
 /* LEER DATOS DE GOOGLE */
 
 async function loadCloudData() {
-  if (!googleToken) throw new Error('No existe una conexión activa con Google.');
+  if (!googleToken) {
+    throw new Error('No existe una conexión activa con Google.');
+  }
 
   const newCloudMovements = [];
-  const newBudgets = {};
+  const newSummaries = {};
 
   for (const period of PERIODS) {
     const result = await readSheet(period.name);
     const rows = result.values || [];
 
-    const budgetValue = getCell(rows,134,6);
-    const budgetNumber = Number(budgetValue);
+    // Los totales se leen directamente de la tabla de resumen.
+    newSummaries[period.name] = {
+      income: getSummaryNumber(rows,134,3),  // C134
+      expense: getSummaryNumber(rows,135,3), // C135
+      savings: getSummaryNumber(rows,136,3), // C136
+      budget: getSummaryNumber(rows,134,6)   // F134
+    };
 
-    newBudgets[period.name] =
-      budgetValue !== '' && Number.isFinite(budgetNumber)
-        ? budgetNumber : null;
-
-    const blocks = [{start:8,end:57},{start:74,end:123}];
+    // Leer los movimientos de ambos bloques.
+    const blocks = [
+      {start:8,end:57},
+      {start:74,end:123}
+    ];
 
     for (const block of blocks) {
       for (let row = block.start; row <= block.end; row++) {
@@ -641,7 +661,7 @@ async function loadCloudData() {
   }
 
   cloudMovements = newCloudMovements;
-  cloudBudgets = newBudgets;
+  cloudSummaries = newSummaries;
   cloudLoaded = true;
 }
 
@@ -718,11 +738,6 @@ async function syncPending() {
 
   try {
     for (const item of pending) {
-      /*
-       * Si una escritura devuelve un error de red, el resultado puede
-       * ser incierto. No se debe reintentar a ciegas: primero revisa
-       * la hoja para comprobar si el registro llegó.
-       */
       await writeMovement(item);
       item.syncStatus = 'synced';
       item.syncedAt = Date.now();
@@ -862,52 +877,111 @@ function renderCharts(byPeriod) {
   `).join('') || '<div class="empty">Sin movimientos todavía.</div>';
 }
 
-/* PANEL */
+/* PANEL: UTILIZAR LOS VALORES DE LA TABLA DE RESUMEN */
 
 function renderDashboard() {
-  const visible = allVisibleMovements();
-  let totalIncome = 0;
-  let totalExpense = 0;
-
   const byPeriod = PERIODS.map(p => {
-    const list = visible.filter(m => m.sheet === p.name);
-    const income = list.filter(m => m.type === 'ingreso').reduce((s,m) => s + Number(m.amount || 0),0);
-    const expense = list.filter(m => m.type === 'gasto').reduce((s,m) => s + Number(m.amount || 0),0);
-
-    totalIncome += income;
-    totalExpense += expense;
+    const summary = cloudSummaries[p.name] || {};
 
     return {
-      ...p,income,expense,savings:income-expense,
-      budget:cloudBudgets[p.name] ?? null
+      ...p,
+      income:summary.income,
+      expense:summary.expense,
+      savings:summary.savings,
+      budget:summary.budget
     };
   });
 
-  const balance = totalIncome-totalExpense;
-  $('balance').textContent = money(balance);
-  $('totalIncome').textContent = money(totalIncome);
-  $('totalExpense').textContent = money(totalExpense);
-  $('totalSavings').textContent = money(balance);
+  // Sumar los resúmenes bimestrales, no los movimientos individuales.
+  const totalIncome = byPeriod.reduce(
+    (sum,p) => sum + (p.income ?? 0),0
+  );
 
-  const budgets = byPeriod.map(p => p.budget).filter(v => v !== null && Number.isFinite(v));
-  $('totalBudget').textContent = budgets.length
-    ? money(budgets.reduce((s,v) => s + v,0)) : '—';
+  const totalExpense = byPeriod.reduce(
+    (sum,p) => sum + (p.expense ?? 0),0
+  );
+
+  const totalSavings = byPeriod.reduce(
+    (sum,p) => sum + (p.savings ?? 0),0
+  );
+
+  const totalBudget = byPeriod.reduce(
+    (sum,p) => sum + (p.budget ?? 0),0
+  );
+
+  $('balance').textContent = cloudLoaded
+    ? money(totalSavings)
+    : '—';
+
+  $('totalIncome').textContent = cloudLoaded
+    ? money(totalIncome)
+    : '—';
+
+  $('totalExpense').textContent = cloudLoaded
+    ? money(totalExpense)
+    : '—';
+
+  $('totalSavings').textContent = cloudLoaded
+    ? money(totalSavings)
+    : '—';
+
+  const hasBudget = byPeriod.some(
+    p => p.budget !== null && p.budget !== undefined
+  );
+
+  $('totalBudget').textContent =
+    cloudLoaded && hasBudget ? money(totalBudget) : '—';
 
   $('periodSummary').innerHTML = byPeriod.map(p => `
     <div class="period">
       <div class="period-name">${escapeHTML(p.name)}</div>
-      <div class="period-line"><span>Ingresos</span><strong class="income-text">${money(p.income)}</strong></div>
-      <div class="period-line"><span>Gastos</span><strong class="expense-text">${money(p.expense)}</strong></div>
-      <div class="period-line"><span>Ahorro neto estimado</span><strong class="savings-text">${money(p.savings)}</strong></div>
-      <div class="period-line"><span>Presupuesto final</span><strong>${p.budget === null ? '—' : money(p.budget)}</strong></div>
+
+      <div class="period-line">
+        <span>Ingresos</span>
+        <strong class="income-text">
+          ${p.income === null || p.income === undefined ? '—' : money(p.income)}
+        </strong>
+      </div>
+
+      <div class="period-line">
+        <span>Gastos</span>
+        <strong class="expense-text">
+          ${p.expense === null || p.expense === undefined ? '—' : money(p.expense)}
+        </strong>
+      </div>
+
+      <div class="period-line">
+        <span>Ahorro</span>
+        <strong class="savings-text">
+          ${p.savings === null || p.savings === undefined ? '—' : money(p.savings)}
+        </strong>
+      </div>
+
+      <div class="period-line">
+        <span>Presupuesto final</span>
+        <strong>
+          ${p.budget === null || p.budget === undefined ? '—' : money(p.budget)}
+        </strong>
+      </div>
     </div>
   `).join('');
 
-  renderCharts(byPeriod);
+  // Las gráficas también utilizan los valores del resumen.
+  renderCharts(
+    byPeriod.map(p => ({
+      ...p,
+      income:p.income ?? 0,
+      expense:p.expense ?? 0,
+      savings:p.savings ?? 0
+    }))
+  );
 
-  const pending = movements.filter(m => m.syncStatus === 'pending').length;
+  const pending = movements.filter(
+    m => m.syncStatus === 'pending'
+  ).length;
+
   $('pendingInfo').textContent =
-    `${visible.length} movimiento(s) mostrados · ${pending} pendiente(s) de sincronización.`;
+    `${cloudLoaded ? allVisibleMovements().length : movements.length} movimiento(s) mostrados · ${pending} pendiente(s) de sincronización.`;
 }
 
 /* HISTORIAL */
@@ -945,6 +1019,12 @@ function renderHistory() {
 
 async function refreshApp() {
   await loadMovements();
+
+  // Si Google ya está conectado, actualizar los datos de la nube.
+  if (googleToken && googleConnected) {
+    await loadCloudData();
+  }
+
   renderDashboard();
   renderHistory();
 }
