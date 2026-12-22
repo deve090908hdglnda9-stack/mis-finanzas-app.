@@ -38,10 +38,42 @@ h1 { margin:7px 0 5px; font-size:28px; letter-spacing:-.7px; }
   background:white; border:1px solid var(--line); border-radius:18px;
   padding:17px; margin-bottom:13px; box-shadow:0 5px 20px #17203308;
 }
-.balance-card { background:#17243a; color:white; padding:22px; }
-.balance-label { font-size:13px; opacity:.75; }
-.balance-value { font-size:34px; font-weight:800; margin:9px 0 5px; overflow-wrap:anywhere; }
-.balance-caption { font-size:12px; opacity:.7; }
+
+/* TARJETA PRINCIPAL DE PRESUPUESTO */
+.balance-card {
+  background:linear-gradient(135deg,#142b46,#17243a);
+  color:white;
+  padding:27px 22px;
+  border-radius:22px;
+  min-height:190px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.balance-label {
+  font-size:13px;
+  font-weight:750;
+  letter-spacing:1px;
+  color:#cbd5e1;
+}
+.balance-value {
+  font-size:clamp(36px,10vw,48px);
+  font-weight:850;
+  letter-spacing:-1.5px;
+  margin:15px 0 8px;
+  overflow-wrap:anywhere;
+  color:#ffffff;
+}
+.balance-value.budget-main-value {
+  font-size:clamp(38px,11vw,52px);
+  color:#7ee5b5;
+}
+.balance-caption {
+  font-size:12px;
+  opacity:.75;
+  line-height:1.5;
+}
+
 .stats { display:grid; grid-template-columns:1fr 1fr; gap:11px; margin-bottom:13px; }
 .stat { padding:15px; margin:0; min-width:0; }
 .stat-label { color:var(--muted); font-size:12px; font-weight:650; }
@@ -150,18 +182,24 @@ input:disabled,select:disabled { background:#f0f2f6; color:#8992a2; }
     </div>
   </div>
   <h1 id="pageTitle">Resumen general</h1>
-  <p class="sub" id="pageSubtitle">Tu situación financiera en los cuatro bimestres.</p>
+  <p class="sub" id="pageSubtitle">Tu situación financiera en el bimestre actual.</p>
 </header>
 
 <section class="page active" id="dashboardPage">
 
+  <!-- PRESUPUESTO PRINCIPAL EN GRANDE -->
   <div class="card balance-card">
-    <div class="balance-label">Ahorro del bimestre actual</div>
-    <div class="balance-value" id="balance">$0.00</div>
+    <div class="balance-label">PRESUPUESTO DISPONIBLE</div>
+    <div class="balance-value budget-main-value" id="balance">—</div>
     <div class="balance-caption" id="currentPeriodName">Identificando bimestre...</div>
   </div>
 
+  <!-- INDICADORES SECUNDARIOS -->
   <div class="stats">
+    <div class="stat">
+      <div class="stat-label">Ahorro neto</div>
+      <div class="stat-value savings-text" id="totalSavings">—</div>
+    </div>
     <div class="stat">
       <div class="stat-label">Ingresos del bimestre</div>
       <div class="stat-value income-text" id="totalIncome">—</div>
@@ -171,11 +209,7 @@ input:disabled,select:disabled { background:#f0f2f6; color:#8992a2; }
       <div class="stat-value expense-text" id="totalExpense">—</div>
     </div>
     <div class="stat">
-      <div class="stat-label">Ahorro neto</div>
-      <div class="stat-value savings-text" id="totalSavings">—</div>
-    </div>
-    <div class="stat">
-      <div class="stat-label">Presupuesto disponible</div>
+      <div class="stat-label">Presupuesto registrado</div>
       <div class="stat-value budget-text" id="totalBudget">—</div>
     </div>
   </div>
@@ -905,7 +939,7 @@ function renderCharts(byPeriod) {
     </div>
   `).join('');
 
-  const budgets = byPeriod.filter(p => p.budget !== null);
+  const budgets = byPeriod.filter(p => p.budget !== null && p.budget !== undefined);
   const maxBudget = Math.max(1,...budgets.map(p => p.budget));
 
   $('budgetChart').innerHTML = budgets.length ? budgets.map(p => `
@@ -950,12 +984,30 @@ function renderDashboard() {
     $('totalExpense').textContent = '—';
     $('totalSavings').textContent = '—';
     $('totalBudget').textContent = '—';
+
   } else if (currentData) {
-    $('balance').textContent = currentData.savings === null ? '—' : money(currentData.savings);
-    $('totalIncome').textContent = currentData.income === null ? '—' : money(currentData.income);
-    $('totalExpense').textContent = currentData.expense === null ? '—' : money(currentData.expense);
-    $('totalSavings').textContent = currentData.savings === null ? '—' : money(currentData.savings);
-    $('totalBudget').textContent = currentData.budget === null ? '—' : money(currentData.budget);
+
+    // El presupuesto de F134 se muestra como dato principal.
+    $('balance').textContent =
+      currentData.budget === null || currentData.budget === undefined
+        ? '—' : money(currentData.budget);
+
+    $('totalIncome').textContent =
+      currentData.income === null || currentData.income === undefined
+        ? '—' : money(currentData.income);
+
+    $('totalExpense').textContent =
+      currentData.expense === null || currentData.expense === undefined
+        ? '—' : money(currentData.expense);
+
+    $('totalSavings').textContent =
+      currentData.savings === null || currentData.savings === undefined
+        ? '—' : money(currentData.savings);
+
+    $('totalBudget').textContent =
+      currentData.budget === null || currentData.budget === undefined
+        ? '—' : money(currentData.budget);
+
   } else {
     $('balance').textContent = '—';
     $('totalIncome').textContent = '—';
